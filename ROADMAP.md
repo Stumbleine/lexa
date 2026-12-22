@@ -8,6 +8,7 @@ local, gratuito y conservar el contenido de la página.
 - [x] 03. [Tokenizar](src/content/grammar/tokenizer.ts) sin perder posiciones. Probar contracciones, apóstrofos rectos y curvos, espacios y puntuación.
 - [x] 04. Unificar el [diccionario de formas verbales](src/shared/verbDictionary.ts). Conservar varias lecturas de read y cut.
 - [x] 05. Reconocer grupos completos en afirmaciones, negaciones y preguntas para los diez tiempos.
+- [x] 05.5. Abrir [Lexa Playground](playground.html) desde el popup. Incluir análisis local en vivo, ejemplos editables y guía de los diez tiempos.
 - [ ] 06. Ampliar la resolución de ambigüedades y probar casos de posesivos, participios y sujetos complejos.
 - [ ] 07. Probar etiquetas HTML intermedias y reanálisis de páginas reales.
 - [ ] 08. Mostrar un tooltip por grupo con las lecturas válidas, fórmula, uso general y ejemplo.
@@ -20,6 +21,14 @@ Con Node 24, ejecutar `npm ci` al instalar y `npm test` tras cada cambio.
 Para aislar un fallo, usar `npm test -- -t "She works here. I have worked"`.
 Agregar ejemplos al bloque de casos en GRAMMAR.md. Vitest lee ese bloque directamente.
 Los fallos permanecen visibles y el comando devuelve un código de error hasta resolverlos.
+
+## Tarea 05.5
+
+Ejecutar `npm run build` y recargar la extensión desde `dist`. El enlace
+**Open Playground** abre una pestaña local. La demo usa los diez tiempos sin
+modificar las preferencias. Las [pruebas](tests/playground.test.tsx) verifican
+los ejemplos de la guía y la interacción con el editor. Se conserva `test.html`
+para pruebas manuales. La publicación web queda para una etapa posterior.
 
 ## Tarea 05
 

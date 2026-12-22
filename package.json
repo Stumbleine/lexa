@@ -21,7 +21,7 @@
   "scripts": {
     "test": "vitest run",
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc && vite build && vite build --config vite.playground.config.ts",
     "preview": "vite preview"
   },
   "devDependencies": {

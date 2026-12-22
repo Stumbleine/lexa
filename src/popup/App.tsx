@@ -158,6 +158,9 @@ return (
 
   */
 }
+    <a class="playground-link" href="playground.html" target="_blank" rel="noopener">
+      Open Playground <span aria-hidden="true">↗</span>
+    </a>
     <footer class="footer">
       <span>v0.1</span>
       <span>Local processing</span>

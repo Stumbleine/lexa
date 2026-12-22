@@ -121,3 +121,17 @@ body {
 .btn:hover {
   background: #312e81;
 }
+
+.playground-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: #e5e9c9;
+  color: #354426;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  &:hover { background: #faf4e5; }
+}
