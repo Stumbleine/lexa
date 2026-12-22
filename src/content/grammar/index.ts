@@ -1,7 +1,7 @@
 import { auxiliaryCandidates, lookupVerb, type VerbReading } from "../../shared/verbDictionary";
 import { tokenize } from "./tokenizer";
 
-const formulas = {
+export const formulas = {
   "present-simple": "Base verb or third-person singular. Also am, is and are.",
   "past-simple": "Past form or did + base verb. Also was and were.",
   "present-continuous": "Am, is or are + verb-ing.",
@@ -176,7 +176,7 @@ export function analyzeText(text: string, activeRules: string[]) {
         ? [range(i, i), range(i + 1 + subjectLength, end)]
         : [range(i, end)];
       groups.push({
-        type: visible[0], types: visible, parts,
+        type: visible[0], types: visible, parts, passive,
         explanation: visible.map(type => formulas[type]).join(" ") +
           (passive ? " Passive voice: be + past participle." : ""),
       });

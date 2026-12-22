@@ -1,8 +1,8 @@
+import { showTooltip, hideTooltip } from "./tooltip";
 import type { ExtensionState } from "../../shared/types";
 import { analyzeText } from "../grammar";
 
 const HIGHLIGHT_CLASS = "lexa-highlight";
-let tooltipEl: HTMLDivElement | null = null;
 
 export function highlightDocument(state: ExtensionState) {
   const stats: Record<string, number> = {};
@@ -87,16 +87,12 @@ function processTextNode(textNode: Text, state: ExtensionState) {
     span.className = `${HIGHLIGHT_CLASS} lexa-${match.type}`;
     span.textContent = matchedText;
 
-    span.addEventListener("mouseenter", () => {
-      showTooltip(
-        span,
-        match.types.map(t => t.replaceAll("-", " ").toUpperCase()).join(" / "),
-        match.explanation,
-        match.type,
-      );
-    });
-
+    const show = () => showTooltip(span, match, text);
+    span.tabIndex = 0;
+    span.addEventListener("mouseenter", show);
+    span.addEventListener("focus", show);
     span.addEventListener("mouseleave", hideTooltip);
+    span.addEventListener("blur", hideTooltip);
     fragment.appendChild(span);
     lastIndex = part.end;
   }
@@ -113,6 +109,7 @@ function processTextNode(textNode: Text, state: ExtensionState) {
 }
 
 export function clearHighlights() {
+  hideTooltip();
   const highlights = document.querySelectorAll(`.${HIGHLIGHT_CLASS}`);
 
   highlights.forEach((el) => {
@@ -123,50 +120,4 @@ export function clearHighlights() {
 
     parent.normalize();
   });
-}
-
-function createTooltip() {
-  if (tooltipEl) return tooltipEl;
-
-  tooltipEl = document.createElement("div");
-  tooltipEl.className = "lexa-tooltip";
-  document.documentElement.appendChild(tooltipEl);
-
-  return tooltipEl;
-}
-
-function showTooltip(
-  target: HTMLElement,
-  title: string,
-  description: string,
-  type: string,
-) {
-  const tooltip = createTooltip();
-
-  tooltip.innerHTML = `
-    <div class="lexa-tooltip-title">${title}</div>
-    <div class="lexa-tooltip-desc">${description}</div>
-  `;
-
-  tooltip.className = "lexa-tooltip visible";
-  tooltip.classList.add(`lexa-tooltip-${type}`);
-
-  const rect = target.getBoundingClientRect();
-  const tooltipRect = tooltip.getBoundingClientRect();
-
-  let top = rect.bottom + window.scrollY + 8;
-  let left = rect.left + window.scrollX;
-
-  if (rect.bottom + tooltipRect.height > window.innerHeight) {
-    top = rect.top + window.scrollY - tooltipRect.height - 8;
-  }
-
-  tooltip.style.top = `${top}px`;
-  tooltip.style.left = `${left}px`;
-}
-
-function hideTooltip() {
-  if (!tooltipEl) return;
-
-  tooltipEl.classList.remove("visible");
 }

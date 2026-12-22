@@ -22,20 +22,7 @@ export default function App() {
     activeRules: ALL_RULES.map((r) => r.id),
   });
 
-  /*
-  const [stats, setStats] = useState({
-    total: 0,
-    stats: {} as Record<string, number>,
-  });
 
-  useEffect(() => {
-    chrome.runtime.onMessage.addListener((message) => {
-      if (message.type === "STATS_UPDATED") {
-        setStats(message.payload);
-      }
-    });
-  }, []);
-*/
   useEffect(() => {
     chrome.storage.sync.get(
       ["enabled", "activeRules"],
@@ -79,93 +66,42 @@ export default function App() {
     updateStorageAndNotify(newState);
   };
 
-  const reanalyze = () => {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      const tabId = tabs[0]?.id;
-      if (!tabId) return;
-
-      chrome.tabs.sendMessage(tabId, {
-        type: "RUN_ANALYSIS",
-      });
+  const all = ALL_RULES.every(rule => state.activeRules.includes(rule.id));
+  const toggleAll = () => {
+    const next = { ...state, activeRules: all ? [] : ALL_RULES.map(r => r.id) };
+    setState(next);
+    updateStorageAndNotify(next);
+  };
+  const send = (type: "RUN_ANALYSIS" | "CLEAR_HIGHLIGHTS") => {
+    chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
+      if (tab?.id) chrome.tabs.sendMessage(tab.id, { type });
     });
   };
 
-  const clearHighlights = () => {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-      const tabId = tabs[0]?.id;
-      if (!tabId) return;
-
-      chrome.tabs.sendMessage(tabId, {
-        type: "CLEAR_HIGHLIGHTS",
-      });
-    });
-  };
-
-return (
-  <div class="popup">
-    <header class="header">
-      <h2 class="logo">LEXA</h2>
+  return <div class="popup">
+    <header>
+      <strong>LEXA</strong>
+      <button role="switch" aria-checked={state.enabled} aria-label="Highlight grammar" onClick={toggleEnabled}>
+        {state.enabled ? "On" : "Off"}<i />
+      </button>
     </header>
-
-    <div class="section toggle-section">
-      <button
-        class={`toggle ${state.enabled ? "active" : ""}`}
-        onClick={toggleEnabled}
-      >
-        {state.enabled ? "ON" : "OFF"}
-      </button>
-    </div>
-
-    <div class="section rules">
-      <h3 class="section-title">Active Rules</h3>
-      {ALL_RULES.map((rule) => (
-        <label class="rule-item">
-          <input
-            type="checkbox"
-            checked={state.activeRules.includes(rule.id)}
-            onChange={() => toggleRule(rule.id)}
-          />
-          <span>{rule.label}</span>
-        </label>
-      ))}
-    </div>
-
-    <div class="section actions">
-      <button class="btn" onClick={reanalyze}>
-        Re-analyze
-      </button>
-      <button class="btn" onClick={clearHighlights}>
-        Clear
-      </button>
-    </div>
-{
-  /*
-    <div class="section stats">
-      <h3 class="section-title">Analysis</h3>
-      <div class="stat-total">
-        {stats.total === 0
-          ? "No patterns detected."
-          : `Total: ${stats.total}`}
+    <main>
+      <section>
+        <h1>Verb tenses <small>{state.activeRules.length} / {ALL_RULES.length}</small></h1>
+        <button class="link" onClick={toggleAll}>{all ? "Deselect all" : "Select all"}</button>
+      </section>
+      <div class="rules">
+        {ALL_RULES.map(({id, label}) => <label key={id}>
+          <i class={"lexa-" + id} />{label}
+          <input type="checkbox" checked={state.activeRules.includes(id)} onChange={() => toggleRule(id)} />
+        </label>)}
       </div>
-
-      {Object.entries(stats.stats).map(([rule, count]) => (
-        <div class="stat-item">
-          <span>{rule}</span>
-          <span>{count}</span>
-        </div>
-      ))}
-    </div>
-
-  */
-}
-    <a class="playground-link" href="playground.html" target="_blank" rel="noopener">
-      Open Playground <span aria-hidden="true">↗</span>
-    </a>
-    <footer class="footer">
-      <span>v0.1</span>
-      <span>Local processing</span>
-    </footer>
-  </div>
-);
-
+      <section class="actions">
+        <button disabled={!state.enabled} onClick={() => send("RUN_ANALYSIS")}>Re-analyze</button>
+        <button onClick={() => send("CLEAR_HIGHLIGHTS")}>Clear highlights</button>
+      </section>
+      <a href="playground.html" target="_blank" rel="noopener">Open Playground <span aria-hidden="true">↗</span></a>
+    </main>
+    <footer>Processed locally · v{chrome.runtime.getManifest().version}</footer>
+  </div>;
 }

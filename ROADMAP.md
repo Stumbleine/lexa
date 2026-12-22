@@ -10,10 +10,10 @@ local, gratuito y conservar el contenido de la página.
 - [x] 05. Reconocer grupos completos en afirmaciones, negaciones y preguntas para los diez tiempos.
 - [x] 05.5. Abrir [Lexa Playground](playground.html) desde el popup. Incluir análisis local en vivo, ejemplos editables y guía de los diez tiempos.
 - [x] 06. Ampliar la resolución de ambigüedades y probar casos de posesivos, participios y sujetos complejos.
-- [ ] 07. Probar etiquetas HTML intermedias y reanálisis de páginas reales.
-- [ ] 08. Mostrar un tooltip por grupo con las lecturas válidas, fórmula, uso general y ejemplo.
+- [x] 08. Compartir tooltips con fórmula, uso y ejemplo entre lectura y Playground. Renovar el popup en oliva y beige.
 - [ ] 09. Verificar filtros y estadísticas del popup. Definir cómo contabilizar grupos ambiguos.
 - [ ] 10. Verificar en Chrome con páginas reales, contenido dinámico y textos largos. Medir tiempos y revisar falsos positivos.
+- [ ] 07. Al final, conectar texto entre etiquetas, gestionar cambios dinámicos y repetir las pruebas en páginas reales.
 
 ## Cómo comprobar el avance
 

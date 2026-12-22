@@ -1,3 +1,4 @@
+@use "colors";
 @font-face {
   font-family: "Satoshi";
   src: url("../assets/Satoshi-Regular.woff2") format("woff2");
@@ -10,128 +11,36 @@
   font-weight: 700;
 }
 
-body {
-  margin: 0;
-  width: 320px;
-  background: #0f172a;
-  font-family: "Satoshi", sans-serif;
-  color: #f8fafc;
-}
+$olive: #35442a;
+$cream: #f6f3e8;
+$line: #dcdfcb;
 
-.popup {
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.logo {
-  margin: 0;
-  font-size: 18px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: #22d3ee;
-}
-
-.tagline {
-  margin: 0;
-  font-size: 12px;
-  color: #94a3b8;
-}
-
-.section-title {
-  font-size: 12px;
-  font-weight: 600;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  margin: 0;
-}
-
-.toggle {
-  width: 70px;
-  padding: 6px 0;
-  border-radius: 20px;
-  border: 1px solid #334155;
-  background: #1e1b4b;
-  color: #f8fafc;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.toggle.active {
-  background: #22d3ee;
-  color: #0f172a;
-  border-color: #22d3ee;
-}
-
-.rule-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-}
-
-.rule-item input {
-  accent-color: #22d3ee;
-}
-
-.stats {
-  border-top: 1px solid #1e293b;
-  padding-top: 12px;
-}
-
-.stat-total {
-  font-size: 13px;
-  font-weight: 600;
-  color: #22d3ee;
-}
-
-.stat-item {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: #cbd5e1;
-}
-
-.footer {
-  display: flex;
-  justify-content: space-between;
-  font-size: 10px;
-  color: #64748b;
-}
-
-.actions {
-  display: flex;
-}
-
-.btn {
-  margin-right: 10px;
-  padding: 6px;
-  flex: 1;
-  border-radius: 6px;
-  border: 1px solid #334155;
-  background: #1e1b4b;
-  color: #f8fafc;
-  font-size: 12px;
-  cursor: pointer;
-}
-
-.btn:hover {
-  background: #312e81;
-}
-
-.playground-link {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 14px;
-  background: #e5e9c9;
-  color: #354426;
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 14px;
-  text-decoration: none;
-  &:hover { background: #faf4e5; }
-}
+* { box-sizing: border-box; }
+body { margin: 0; width: 348px; background: $cream; color: $olive; font: 14px Satoshi, sans-serif; }
+header, section, label, a, button[role] { display: flex; align-items: center; justify-content: space-between; }
+header { background: $olive; color: #e1edb8; padding: 14px 20px; }
+strong { font-size: 20px; letter-spacing: 3px; }
+button, a { font: 700 14px Satoshi, sans-serif; color: inherit; cursor: pointer; border: 0; }
+button[role] { background: transparent; gap: 9px; padding: 4px; }
+button i { width: 38px; padding: 3px; background: #758069; border-radius: 20px; }
+button i::after { content: ""; display: block; background: white; width: 16px; height: 16px; border-radius: 50%; }
+[aria-checked=true] i { background: #e1edb8; }
+[aria-checked=true] i::after { background: $olive; margin-left: auto; }
+main { padding: 14px 18px 0; }
+h1 { font-size: 18px; margin: 0; letter-spacing: -.4px; }
+small { font-size: 12px; margin-left: 5px; color: #60694c; }
+.link { background: none; padding: 4px; font-size: 13px; }
+.link:hover { text-decoration: underline; }
+.rules { margin: 10px 0 14px; background: #fffef8; border: 1px solid $line; border-radius: 14px; overflow: hidden; }
+label { height: 31px; cursor: pointer; padding: 0 12px; justify-content: flex-start; gap: 10px; }
+label + label { border-top: 1px solid #efefe5; }
+label:hover { background: #f1f2e3; }
+label i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px #0001; }
+input { margin: 0 0 0 auto; width: 15px; height: 15px; accent-color: $olive; cursor: pointer; }
+.actions { gap: 8px; }
+.actions button { flex: 1; padding: 9px 0; border: 1px solid #adb59a; background: transparent; border-radius: 9px; }
+.actions button:hover:enabled { background: #e6e9d4; }
+button:disabled { opacity: .55; cursor: default; }
+a { text-decoration: none; color: $cream; background: $olive; margin-top: 10px; border-radius: 10px; padding: 10px 15px; }
+a:hover { background: #52633c; }
+footer { text-align: center; font-size: 12px; color: #60694c; padding: 11px; }

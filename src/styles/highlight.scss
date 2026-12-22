@@ -1,105 +1,38 @@
+@use "colors";
+
+#lexa-grammar-tip {
+  all: initial;
+  position: fixed;
+  z-index: 2147483647;
+  box-sizing: border-box;
+  width: min(326px, 100vw - 20px);
+  pointer-events: none;
+  font: 14px/1.45 Satoshi, system-ui, sans-serif;
+  background: #fffdf4;
+  color: #324229;
+  border: 1px solid #ced3b9;
+  border-radius: 14px;
+  box-shadow: 0 10px 32px #16220e33;
+  overflow-wrap: anywhere;
+  padding: 15px;
+  > div { font: inherit; color: inherit; margin: 0; padding: 0; }
+  .lexa-tooltip-title {
+    background: #35442a;
+    color: #eef3d6;
+    font-weight: 700;
+    border-radius: 13px 13px 0 0;
+    margin: -15px -15px 10px;
+    padding: 10px 15px;
+  }
+  .lexa-tooltip-phrase { font-size: 18px; font-weight: 700; margin-bottom: 5px; }
+  .lexa-tooltip-hint { font-size: 12px; }
+  .lexa-tooltip-reading { margin-top: 9px; font-weight: 700; }
+  .lexa-tooltip-formula { padding: 6px 9px; margin: 6px 0; background: #e6e9d4; border-radius: 6px; }
+  .lexa-tooltip-example { font-size: 13px; font-style: italic; }
+}
 .lexa-highlight {
   padding: 2px 4px;
   border-radius: 4px;
   cursor: pointer;
   transition: 0.2s ease;
 }
-
-.lexa-present-simple {
-  background-color: #fff3a3;
-}
-
-.lexa-past-simple {
-  background-color: #b3e5ff;
-}
-
-.lexa-present-continuous {
-  background-color: #c8f7c5;
-}
-
-.lexa-future-will {
-  background-color: #f7c5f2;
-}
-
-.lexa-present-perfect {
-  background-color: #d5c6ff;
-}
-
-.lexa-past-perfect {
-  background-color: #c3b1ff;
-}
-
-.lexa-future-perfect {
-  background-color: #e0b3ff;
-}
-
-.lexa-present-perfect-continuous {
-  background-color: #ffd8a8;
-}
-
-.lexa-past-perfect-continuous {
-  background-color: #ffc078;
-}
-
-.lexa-future-perfect-continuous {
-  background-color: #ffa94d;
-}
-
-.lexa-tooltip {
-  position: absolute;
-  z-index: 999999;
-  max-width: 260px;
-  background: #1e1e1e;
-  color: #fff;
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 13px;
-  line-height: 1.4;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(4px);
-  transition: opacity 0.15s ease, transform 0.15s ease;
-  z-index: 999999;
-}
-
-.lexa-tooltip.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.lexa-tooltip-title {
-  font-weight: 600;
-  font-size: 12px;
-  margin-bottom: 4px;
-  letter-spacing: 0.3px;
-  text-transform: capitalize;
-}
-
-.lexa-tooltip-desc {
-  opacity: 0.9;
-}
-
-.lexa-tooltip-present-simple {
-  border-left: 4px solid #fff3a3;
-}
-
-.lexa-tooltip-past-simple {
-  border-left: 4px solid #b3e5ff;
-}
-
-.lexa-tooltip-present-continuous {
-  border-left: 4px solid #c8f7c5;
-}
-
-.lexa-tooltip-future-will {
-  border-left: 4px solid #f7c5f2;
-}
-
-.lexa-tooltip-present-perfect { border-left: 4px solid #d5c6ff; }
-.lexa-tooltip-past-perfect { border-left: 4px solid #c3b1ff; }
-.lexa-tooltip-future-perfect { border-left: 4px solid #e0b3ff; }
-
-.lexa-tooltip-present-perfect-continuous { border-left: 4px solid #ffd8a8; }
-.lexa-tooltip-past-perfect-continuous { border-left: 4px solid #ffc078; }
-.lexa-tooltip-future-perfect-continuous { border-left: 4px solid #ffa94d; }
