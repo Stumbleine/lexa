@@ -104,6 +104,32 @@ future-perfect-continuous | We['ll have been living] here for a year by July.
 future-perfect-continuous | They [will have been traveling] for hours by then.
 present-simple/past-simple | They [read] books.
 present-simple/past-simple | We [cut] paper.
+present-simple | Alex’s running shoes [are] blue.
+present-simple | Maria's broken phone [is] here.
+present-continuous | Alex[’s running] today.
+present-perfect | Maria['s written] a letter.
+present-perfect/present-simple | She['s gone].
+present-perfect | She['s gone] to London.
+present-continuous | The report [is being written].
+present-continuous | [Are] the windows [being cleaned]?
+future-will | The report [will be written] tomorrow.
+- | The report was being written yesterday.
+present-simple | The report [is written] in English.
+past-simple | The windows [were broken] by the storm.
+present-perfect | The report [has been written].
+future-perfect | The work [will have been finished] by Friday.
+present-perfect | [Have] the two new students [already arrived]?
+present-perfect | [Has] Alex’s older brother [finished] yet?
+past-simple | [Did] Alice and Bob [work] yesterday?
+present-continuous | [Are] the people in the park [running]?
+future-will | [Will] my older sister [visit] tomorrow?
+past-simple | My brother and I [went] home.
+present-simple | The children [play] outside.
+past-simple | They [put] it there last night.
+present-simple | They [cut] paper every morning.
+- | Alex's running shoes.
+- | A freshly painted door.
+- | They might have been working.
 past-simple | Yesterday they [read] books.
 present-simple | They [read] books every day now.
 present-simple,present-perfect-continuous | I [work] here and I [have been studying] English.
@@ -125,3 +151,12 @@ Las formas continuas de pasado y futuro, modales distintos de will, infinitivos
 aislados y fragmentos nominales quedan fuera de esta versión. Tampoco se rescata
 un verbo simple dentro de una cadena mal formada. Los casos son una muestra de
 aceptación, no una estimación de precisión sobre páginas reales.
+
+## Decisiones de interpretación
+
+En una pasiva se incluye el participio y se clasifica el tiempo del grupo completo.
+«She’s gone» aislado admite «she has gone» y «she is gone». Un complemento de
+destino favorece la lectura perfecta. En «Alex’s running shoes» el posesivo y el
+modificador pertenecen al sustantivo. Las preguntas admiten sujetos de hasta
+doce tokens entre auxiliar y predicado. Son heurísticas locales y pueden fallar
+con nombres desconocidos, modificadores o cláusulas anidadas.

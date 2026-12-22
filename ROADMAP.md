@@ -9,7 +9,7 @@ local, gratuito y conservar el contenido de la página.
 - [x] 04. Unificar el [diccionario de formas verbales](src/shared/verbDictionary.ts). Conservar varias lecturas de read y cut.
 - [x] 05. Reconocer grupos completos en afirmaciones, negaciones y preguntas para los diez tiempos.
 - [x] 05.5. Abrir [Lexa Playground](playground.html) desde el popup. Incluir análisis local en vivo, ejemplos editables y guía de los diez tiempos.
-- [ ] 06. Ampliar la resolución de ambigüedades y probar casos de posesivos, participios y sujetos complejos.
+- [x] 06. Ampliar la resolución de ambigüedades y probar casos de posesivos, participios y sujetos complejos.
 - [ ] 07. Probar etiquetas HTML intermedias y reanálisis de páginas reales.
 - [ ] 08. Mostrar un tooltip por grupo con las lecturas válidas, fórmula, uso general y ejemplo.
 - [ ] 09. Verificar filtros y estadísticas del popup. Definir cómo contabilizar grupos ambiguos.
@@ -21,6 +21,12 @@ Con Node 24, ejecutar `npm ci` al instalar y `npm test` tras cada cambio.
 Para aislar un fallo, usar `npm test -- -t "She works here. I have worked"`.
 Agregar ejemplos al bloque de casos en GRAMMAR.md. Vitest lee ese bloque directamente.
 Los fallos permanecen visibles y el comando devuelve un código de error hasta resolverlos.
+
+## Tarea 06
+
+Se agregaron 26 casos en GRAMMAR.md. Cubren posesivos, contracciones, pasivas,
+marcas temporales y preguntas con sujetos compuestos. Se mantienen los límites
+del diccionario y del análisis por nodo. Queda pendiente validar en páginas reales.
 
 ## Tarea 05.5
 

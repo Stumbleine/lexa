@@ -19,6 +19,8 @@ const adverbs = new Set("not never already just still always often only probably
 const auxiliaries = new Set("am is are was were do does did have has had will".split(" "));
 const blocked = new Set("to can could should would may might must a an the my your his her its our their of for in on at from with by".split(" "));
 const determiners = new Set("a an the my your his her its our their".split(" "));
+const pluralNouns = new Set("children people men women mice feet teeth".split(" "));
+const timeUnits = new Set("day week month year night morning afternoon evening weekend".split(" "));
 
 function expandAuxiliary(word: string, beforeParticiple: boolean) {
   if (word === "'s") return beforeParticiple ? "has" : "is";
@@ -40,6 +42,35 @@ export function analyzeText(text: string, activeRules: string[]) {
     !blocked.has(words[i]) && !adverbs.has(words[i]) && !auxiliaries.has(words[i]) &&
     !auxiliaryCandidates(words[i]).length;
   const range = (a: number, b: number) => ({ start: tokens[a].start, end: tokens[b].end });
+  // In inversion, locate the verb licensed by the auxiliary. Keep modifiers
+  // following the subject in the second highlight, not in the subject.
+  function questionSubject(start: number, aux: string) {
+    const first = start + 1;
+    const be = ["am", "is", "are", "was", "were"].includes(aux);
+    const have = ["have", "has", "had"].includes(aux);
+    const minimum = determiners.has(words[first]) ? 2 : 1;
+    if (minimum === 1 && !subject(first)) return 0;
+    for (let k = first + minimum; k < words.length && k <= first + 12; k++) {
+      if (tokens[k].kind !== "word" && words[k] !== "'s") break;
+      if (["and", "or", "in", "of", "with", "'s"].includes(words[k - 1]) ||
+          determiners.has(words[k - 1])) continue;
+      const v = skip(k);
+      const fits = be ? has(v, "ing") || has(v, "participle")
+        : have ? has(v, "participle") : has(v, "base");
+      if (fits) return k - first;
+      if (pronouns.has(words[first]) && words[k] !== "and") break;
+    }
+    return be ? minimum : 0;
+  }
+
+  function possessiveModifier(i: number, modifier: number) {
+    if (words[i] !== "'s" || pronouns.has(words[i - 1]) || modifier !== i + 1) return false;
+    if (!has(modifier, "ing") && !has(modifier, "participle")) return false;
+    const noun = modifier + 1;
+    if (!subject(noun) || pronouns.has(words[noun]) || /^(today|tomorrow|yesterday|now|here|there|home|outside|again)$/.test(words[noun])) return false;
+    return auxiliaries.has(words[noun + 1]) || has(noun + 1, "third") ||
+      (!readings[noun].length && words[noun].endsWith("s") && !tokens[noun + 2]);
+  }
   const groups = [];
 
   for (let i = 0; i < words.length; i++) {
@@ -49,21 +80,23 @@ export function analyzeText(text: string, activeRules: string[]) {
     const aux = expandAuxiliary(word, has(skip(i + 1), "participle"));
     const initial = !i || tokens[i - 1].kind === "punctuation" ||
       ["why", "when", "where", "how", "what"].includes(words[i - 1]);
-    let subjectLength = 0;
-    if (initial && auxiliaries.has(aux)) {
-      if (subject(i + 1) && (pronouns.has(words[i + 1]) || /^[A-Z]/.test(tokens[i + 1].text))) {
-        subjectLength = 1;
-      } else if (determiners.has(words[i + 1]) && subject(i + 2)) {
-        subjectLength = 2;
-      }
-    }
+    const subjectLength = initial && auxiliaries.has(aux) ? questionSubject(i, aux) : 0;
     const inverted = subjectLength > 0;
     let prev = i - 1;
     while (adverbs.has(words[prev])) prev--;
     if (!inverted && !subject(prev)) continue;
     const j = skip(i + 1 + subjectLength);
+    if (possessiveModifier(i, j)) {
+      i = j;
+      continue;
+    }
     const types: Tense[] = [];
     let end = i;
+    let passive = false;
+    const includePassive = (part: number) => {
+      end = part;
+      passive = true;
+    };
     const simple = (past: boolean) => types.push(past ? "past-simple" : "present-simple");
     const perfect = (time: "present" | "past" | "future", part: number) => {
       end = part;
@@ -71,7 +104,13 @@ export function analyzeText(text: string, activeRules: string[]) {
       if (words[part] === "been" && has(after, "ing")) {
         types.push(`${time}-perfect-continuous`);
         end = after;
-      } else types.push(`${time}-perfect`);
+      } else {
+        types.push(`${time}-perfect`);
+        if (words[part] === "been" && has(after, "participle")) includePassive(after);
+        // "She's gone" can expand to "she has gone" or "she is gone".
+        if (word === "'s" && words[part] === "gone" &&
+            (!tokens[part + 1] || tokens[part + 1].kind === "punctuation")) simple(false);
+      }
     };
 
     if (aux === "will") {
@@ -79,6 +118,10 @@ export function analyzeText(text: string, activeRules: string[]) {
       const k = skip(j + 1);
       if (words[j] === "have" && has(k, "participle")) perfect("future", k);
       else if (words[j] === "be" && has(k, "ing")) end = k;
+      else if (words[j] === "be" && has(k, "participle")) {
+        types.push("future-will");
+        includePassive(k);
+      }
       else {
         types.push("future-will");
         end = j;
@@ -92,6 +135,9 @@ export function analyzeText(text: string, activeRules: string[]) {
       if (has(j, "ing")) {
         if (!past) types.push("present-continuous");
         end = j;
+      } else if (has(j, "participle")) {
+        simple(past);
+        includePassive(j);
       } else if (word !== "'s" || pronouns.has(words[i - 1])) simple(past);
     } else if (["do", "does", "did"].includes(aux)) {
       if (has(j, "base")) end = j;
@@ -101,7 +147,8 @@ export function analyzeText(text: string, activeRules: string[]) {
       const singular = ["he", "she", "it"].includes(words[prev]);
       const plural = ["i", "you", "we", "they"].includes(words[prev]);
       // A determiner and a modifier before a bare verb often form a noun phrase.
-      const nominal = determiners.has(words[prev - 1]) && !words[prev].endsWith("s");
+      const nominal = determiners.has(words[prev - 1]) && !words[prev].endsWith("s") &&
+        !pluralNouns.has(words[prev]);
       const present = (has(i, "base") && !singular && !nominal) || (has(i, "third") && !plural);
       const past = has(i, "past");
       // Restrict time cues to this clause, not neighbouring predicates.
@@ -110,12 +157,18 @@ export function analyzeText(text: string, activeRules: string[]) {
         if (["and", "but", "or", "when", "because", "that"].includes(words[k])) break;
         cues.push(words[k]);
       }
-      const pastCue = cues.includes("yesterday") || cues.includes("ago");
-      const presentCue = cues.includes("now") || cues.includes("nowadays");
+      const timePhrase = (prefix: string) => cues.some((cue, n) =>
+        cue === prefix && timeUnits.has(cues[n + 1]));
+      const pastCue = cues.includes("yesterday") || cues.includes("ago") || timePhrase("last");
+      const presentCue = cues.includes("now") || cues.includes("nowadays") || timePhrase("every");
       if (present && !(past && pastCue && !presentCue)) simple(false);
       if (past && !(present && presentCue && !pastCue)) simple(true);
     }
 
+    if (words[end] === "being") {
+      const part = skip(end + 1);
+      if (has(part, "participle")) includePassive(part);
+    }
     if (!inverted && end === i && words[i + 1] === "not") end++;
     const visible = types.filter(type => activeRules.includes(type));
     if (visible.length) {
@@ -124,7 +177,8 @@ export function analyzeText(text: string, activeRules: string[]) {
         : [range(i, end)];
       groups.push({
         type: visible[0], types: visible, parts,
-        explanation: visible.map(type => formulas[type]).join(" "),
+        explanation: visible.map(type => formulas[type]).join(" ") +
+          (passive ? " Passive voice: be + past participle." : ""),
       });
     }
     // Consume the entire group even if hidden or outside the supported tenses.
