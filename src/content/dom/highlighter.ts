@@ -1,4 +1,3 @@
-import { RULE_PRIORITIES, type GrammarMatch } from "../../shared/grammar";
 import type { ExtensionState } from "../../shared/types";
 import { analyzeText } from "../grammar";
 
@@ -57,23 +56,28 @@ export function highlightDocument(state: ExtensionState) {
 }
 
 function processTextNode(textNode: Text, state: ExtensionState) {
-  const text = textNode.nodeValue;
+  const text = textNode.data;
   if (!text) return;
 
   const matches = analyzeText(text, state.activeRules);
-  
-  const resolvedMatches = resolveOverlappingMatches(matches);
 
-  if (!resolvedMatches.length) return;
+  if (!matches.length) return;
 
   const fragment = document.createDocumentFragment();
   let lastIndex = 0;
 
   const matchTypes: string[] = [];
 
-  resolvedMatches.forEach((match) => {
-    const before = text.slice(lastIndex, match.start);
-    const matchedText = text.slice(match.start, match.end);
+  for (const group of matches) {
+    matchTypes.push(group.type);
+    for (const part of group.parts) {
+      appendHighlight(group, part);
+    }
+  }
+
+  function appendHighlight(match: (typeof matches)[number], part: { start: number; end: number }) {
+    const before = text.slice(lastIndex, part.start);
+    const matchedText = text.slice(part.start, part.end);
 
     if (before) {
       fragment.appendChild(document.createTextNode(before));
@@ -86,7 +90,7 @@ function processTextNode(textNode: Text, state: ExtensionState) {
     span.addEventListener("mouseenter", () => {
       showTooltip(
         span,
-        match.type.replace("-", " ").toUpperCase(),
+        match.types.map(t => t.replaceAll("-", " ").toUpperCase()).join(" / "),
         match.explanation,
         match.type,
       );
@@ -94,9 +98,8 @@ function processTextNode(textNode: Text, state: ExtensionState) {
 
     span.addEventListener("mouseleave", hideTooltip);
     fragment.appendChild(span);
-    matchTypes.push(match.type);
-    lastIndex = match.end;
-  });
+    lastIndex = part.end;
+  }
 
   const after = text.slice(lastIndex);
   if (after) {
@@ -107,34 +110,6 @@ function processTextNode(textNode: Text, state: ExtensionState) {
   //console.log("[Highlighter] Node replaced");
 
   return { matches: matchTypes };
-}
-
-function resolveOverlappingMatches(matches: GrammarMatch[]): GrammarMatch[] {
-  const matchesWithPriority = matches.map(m => ({
-    ...m,
-    priority: RULE_PRIORITIES[m.type] || 0
-  }));
-  
-  matchesWithPriority.sort((a, b) => {
-    if (a.priority !== b.priority) return b.priority - a.priority;
-    return a.start - b.start;
-  });
-
-  const result: GrammarMatch[] = [];
-  const usedRanges: {start: number, end: number}[] = [];
-
-  for (const match of matchesWithPriority) {
-    const hasOverlap = usedRanges.some(range => 
-      (match.start < range.end && match.end > range.start)
-    );
-
-    if (!hasOverlap) {
-      result.push(match);
-      usedRanges.push({start: match.start, end: match.end});
-    }
-  }
-
-  return result;
 }
 
 export function clearHighlights() {

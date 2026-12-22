@@ -8,7 +8,7 @@ const ALL_RULES = [
   { id: "present-continuous", label: "Present Continuous" },
   { id: "future-will", label: "Future (Will)" },
   { id: "present-perfect", label: "Present Perfect" },
-  { id: "past-perfect ", label: "Past Perfect" },
+  { id: "past-perfect", label: "Past Perfect" },
   { id: "future-perfect", label: "Future Perfect" },
   { id: "present-perfect-continuous", label: "Present Perfect Continuous" },
   { id: "past-perfect-continuous", label: "Past Perfect Continuous" },
@@ -43,7 +43,7 @@ export default function App() {
         setState({
           enabled: result.enabled ?? false,
           activeRules:
-            result.activeRules ?? ALL_RULES.map((r) => r.id),
+            result.activeRules?.map(id => id.trim()) ?? ALL_RULES.map((r) => r.id),
         });
       }
     );

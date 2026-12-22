@@ -14,7 +14,7 @@ chrome.storage.sync.get(
   (result: { enabled?: boolean; activeRules?: string[] }) => {
     currentState = {
       enabled: result.enabled ?? false,
-      activeRules: result.activeRules ?? [],
+      activeRules: result.activeRules?.map(id => id.trim()) ?? [],
     };
 
     if (currentState.enabled) {
