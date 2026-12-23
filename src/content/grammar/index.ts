@@ -28,7 +28,7 @@ function expandAuxiliary(word: string, beforeParticiple: boolean) {
   return auxiliaryCandidates(word)[0] ?? word;
 }
 
-export function analyzeText(text: string, activeRules: string[]) {
+export function analyzeText(text: string, activeRules: string[], onDetected?: (types: readonly Tense[]) => void) {
   const tokens = tokenize(text).filter(t => t.kind !== "space");
   const words = tokens.map(t => t.normalized);
   const readings = words.map(lookupVerb);
@@ -170,6 +170,7 @@ export function analyzeText(text: string, activeRules: string[]) {
       if (has(part, "participle")) includePassive(part);
     }
     if (!inverted && end === i && words[i + 1] === "not") end++;
+    if (types.length) onDetected?.(types);
     const visible = types.filter(type => activeRules.includes(type));
     if (visible.length) {
       const parts = inverted && end > i

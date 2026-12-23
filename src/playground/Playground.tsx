@@ -1,5 +1,6 @@
 import { useMemo, useState } from "preact/hooks";
 import { analyzeText } from "../content/grammar";
+import { countGroup, type PageStats } from "../shared/stats";
 
 import { guide, tenseName as name } from "../shared/guide";
 export { guide };
@@ -34,11 +35,8 @@ export function Playground() {
   const [text, setText] = useState(samples[0][1]);
   const [choice, setChoice] = useState(samples[0][0]);
   const groups = useMemo(() => analyzeText(text, rules), [text]);
-  const counts = new Map<string, number>();
-  for (const group of groups) {
-    const key = group.types.join("/");
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
+  const page: PageStats = { total: 0, stats: {} };
+  for (const group of groups) countGroup(page, group.types);
   function load(label: string, value: string) {
     setChoice(label);
     setText(value);
@@ -79,8 +77,8 @@ export function Playground() {
           </div>
         </div>
         <div class="legend">
-          {Array.from(counts, ([key, count]) => <span key={key}>
-            <i class={`lexa-${key.split("/")[0]}`}/>{key.split("/").map(name).join(" / ")} · {count}
+          {Object.entries(page.stats).map(([key, count]) => <span key={key}>
+            <i class={`lexa-${key}`}/>{name(key)} · {count}
           </span>)}
           {!groups.length && "No supported verb groups detected."}
         </div>

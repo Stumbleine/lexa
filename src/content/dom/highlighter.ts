@@ -1,12 +1,13 @@
 import { showTooltip, hideTooltip } from "./tooltip";
 import type { ExtensionState } from "../../shared/types";
 import { analyzeText } from "../grammar";
+import { countGroup, type PageStats } from "../../shared/stats";
 
 const HIGHLIGHT_CLASS = "lexa-highlight";
 
 export function highlightDocument(state: ExtensionState) {
-  const stats: Record<string, number> = {};
-  let total = 0;
+  const page: PageStats = { total: 0, stats: {} };
+  const visible: PageStats = { total: 0, stats: {} };
   //console.log("[Highlighter] Starting document walk");
 
   const walker = document.createTreeWalker(
@@ -43,33 +44,21 @@ export function highlightDocument(state: ExtensionState) {
   //console.log("[Highlighter] TextNodes collected:", textNodes.length);
 
   textNodes.forEach((node) => {
-    const result = processTextNode(node, state);
-    if (!result) return;
-
-    result.matches.forEach((type) => {
-      stats[type] = (stats[type] || 0) + 1;
-      total++;
-    });
+    const matches = analyzeText(node.data, state.activeRules, types => countGroup(page, types));
+    for (const group of matches) countGroup(visible, group.types);
+    if (matches.length) processTextNode(node, matches);
   });
 
-  return { total, stats };
+  return { ...visible, page };
 }
 
-function processTextNode(textNode: Text, state: ExtensionState) {
+function processTextNode(textNode: Text, matches: ReturnType<typeof analyzeText>) {
   const text = textNode.data;
-  if (!text) return;
-
-  const matches = analyzeText(text, state.activeRules);
-
-  if (!matches.length) return;
 
   const fragment = document.createDocumentFragment();
   let lastIndex = 0;
 
-  const matchTypes: string[] = [];
-
   for (const group of matches) {
-    matchTypes.push(group.type);
     for (const part of group.parts) {
       appendHighlight(group, part);
     }
@@ -103,9 +92,6 @@ function processTextNode(textNode: Text, state: ExtensionState) {
   }
 
   textNode.parentNode?.replaceChild(fragment, textNode);
-  //console.log("[Highlighter] Node replaced");
-
-  return { matches: matchTypes };
 }
 
 export function clearHighlights() {

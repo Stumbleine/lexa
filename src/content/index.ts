@@ -1,72 +1,47 @@
 import type { ExtensionState, Message } from "../shared/types";
+import type { PageStats } from "../shared/stats";
+import { guide } from "../shared/guide";
 import { highlightDocument, clearHighlights } from "./dom/highlighter";
 import "../styles/highlight.scss";
 
-let isProcessing = false;
+// document_idle runs once per page. Keep only counts here, never page text.
+let state: ExtensionState | undefined;
+let page: PageStats | null = null;
 
-let currentState: ExtensionState = {
-  enabled: false,
-  activeRules: [],
-};
+function apply(next: ExtensionState) {
+  state = next;
+  clearHighlights();
+  page = next.enabled ? highlightDocument(next).page : null;
+}
 
-chrome.storage.sync.get(
-  ["enabled", "activeRules"],
-  (result: { enabled?: boolean; activeRules?: string[] }) => {
-    currentState = {
-      enabled: result.enabled ?? false,
-      activeRules: result.activeRules?.map(id => id.trim()) ?? [],
-    };
-
-    if (currentState.enabled) {
-      safeRunAnalysis();
-    }
-  }
-);
-
-chrome.runtime.onMessage.addListener((message: Message) => {
-  if (message.type === "STATE_UPDATED") {
-    currentState = message.payload;
-
-    if (currentState.enabled) {
-      safeRunAnalysis();
-    } else {
-      clearHighlights();
-    }
-  }
-
-  if (message.type === "RUN_ANALYSIS" && currentState.enabled) {
-    safeRunAnalysis();
-  }
-
-  if (message.type === "CLEAR_HIGHLIGHTS") {
-    clearHighlights();
-  }
+chrome.storage.sync.get(["enabled", "activeRules"], (saved: Partial<ExtensionState>) => {
+  if (state) return;
+  apply({
+    enabled: saved.enabled ?? false,
+    activeRules: saved.activeRules?.map(id => id.trim()) ?? guide.map(([id]) => id),
+  });
 });
 
-function safeRunAnalysis() {
-  if (isProcessing) return;
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", runAnalysis, { once: true });
-  } else {
-    runAnalysis();
+chrome.runtime.onMessage.addListener((message: Message, _sender, respond) => {
+  switch (message.type) {
+    case "GET_STATS":
+      // Preferences may have changed while a different tab was active.
+      if (state?.enabled !== message.payload.enabled ||
+          state.activeRules.join(",") !== message.payload.activeRules.join(",")) {
+        apply(message.payload);
+      }
+      break;
+    case "STATE_UPDATED":
+      apply(message.payload);
+      break;
+    case "RUN_ANALYSIS":
+      if (state?.enabled) apply(state);
+      break;
+    case "CLEAR_HIGHLIGHTS":
+      clearHighlights();
+      break;
+    default:
+      return;
   }
-}
-
-function runAnalysis() {
-  if (isProcessing) return;
-
-  isProcessing = true;
-
-  clearHighlights();
-
-  const stats = highlightDocument(currentState);
-
-  // send stats to popup
-  chrome.runtime.sendMessage({
-    type: "STATS_UPDATED",
-    payload: stats,
-  });
-
-  isProcessing = false;
-}
+  respond(page);
+});

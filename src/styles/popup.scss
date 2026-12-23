@@ -36,7 +36,12 @@ label { height: 31px; cursor: pointer; padding: 0 12px; justify-content: flex-st
 label + label { border-top: 1px solid #efefe5; }
 label:hover { background: #f1f2e3; }
 label i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px #0001; }
-input { margin: 0 0 0 auto; width: 15px; height: 15px; accent-color: $olive; cursor: pointer; }
+.page-stats { background: #e6e9d4; padding: 6px 10px; border-radius: 8px; margin-bottom: 8px; font-weight: 700; }
+.page-stats div { font-size: 12px; font-weight: 400; }
+.count { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.zero { color: #727863; font-weight: 400; }
+input { margin: 0; width: 15px; height: 15px; accent-color: $olive; cursor: pointer; }
+i + input { margin-left: auto; }
 .actions { gap: 8px; }
 .actions button { flex: 1; padding: 9px 0; border: 1px solid #adb59a; background: transparent; border-radius: 9px; }
 .actions button:hover:enabled { background: #e6e9d4; }

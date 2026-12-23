@@ -34,7 +34,8 @@ it("presents separate examples for ambiguous readings", () => {
 });
 
 it("loads saved choices and updates both storage and the active tab", () => {
-  const set = vi.fn(), sendMessage = vi.fn();
+  const set = vi.fn(), sendMessage = vi.fn((_id, _message, respond) =>
+    respond({total:1, stats:{"present-simple":1,"past-simple":1}}));
   vi.stubGlobal("chrome", {
     runtime: {getManifest: () => ({version: "1"})},
     storage: {sync: {set, get: (_: unknown, cb: Function) => cb({enabled:true, activeRules:["past-perfect "]})}},
@@ -43,13 +44,31 @@ it("loads saved choices and updates both storage and the active tab", () => {
   const root = document.createElement("div");
   act(() => render(<App />, root));
   expect(root.querySelectorAll("input:checked")).toHaveLength(1);
+  expect(root.querySelector(".page-stats")?.textContent).toContain("1 group · 2 tenses");
+  expect(root.querySelectorAll(".zero")).toHaveLength(8);
   const toggle = root.querySelector<HTMLButtonElement>(".link")!;
   act(() => toggle.click());
   expect(root.querySelectorAll("input:checked")).toHaveLength(10);
   act(() => toggle.click());
   expect(set).toHaveBeenLastCalledWith({enabled:true, activeRules:[]});
+  expect(root.querySelectorAll(".count")).toHaveLength(10);
   act(() => root.querySelector<HTMLButtonElement>("[role=switch]")!.click());
-  expect(sendMessage).toHaveBeenLastCalledWith(5, {type:"STATE_UPDATED", payload:{enabled:false,activeRules:[]}});
+  expect(sendMessage).toHaveBeenLastCalledWith(5, {type:"STATE_UPDATED", payload:{enabled:false,activeRules:[]}}, expect.any(Function));
+  expect(root.querySelectorAll(".count")).toHaveLength(0);
   expect(root.querySelector("a")?.getAttribute("href")).toBe("playground.html");
+  act(() => render(null, root));
+});
+
+it("distinguishes unavailable tabs from zero matches", () => {
+  vi.stubGlobal("chrome", {
+    runtime: {getManifest: () => ({version:"1"}), lastError: {message:"No receiver"}},
+    storage: {sync:{get: (_: unknown, cb: Function) => cb({enabled:true})}},
+    tabs: {query: (_: unknown, cb: Function) => cb([{id:1}]),
+      sendMessage: (_id:number, _msg:unknown, cb: Function) => cb()},
+  });
+  const root = document.createElement("div");
+  act(() => render(<App />, root));
+  expect(root.textContent).toContain("unavailable");
+  expect(root.querySelectorAll(".count")).toHaveLength(0);
   act(() => render(null, root));
 });

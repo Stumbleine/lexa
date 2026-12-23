@@ -4,6 +4,7 @@ export type ExtensionState = {
 };
 
 export type Message =
+  | { type: "GET_STATS"; payload: ExtensionState }
   | { type: "TOGGLE_EXTENSION"; payload: boolean }
   | { type: "STATE_UPDATED"; payload: ExtensionState }
   | { type: "RUN_ANALYSIS" }

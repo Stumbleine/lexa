@@ -11,11 +11,16 @@ local, gratuito y conservar el contenido de la página.
 - [x] 05.5. Abrir [Lexa Playground](playground.html) desde el popup. Incluir análisis local en vivo, ejemplos editables y guía de los diez tiempos.
 - [x] 06. Ampliar la resolución de ambigüedades y probar casos de posesivos, participios y sujetos complejos.
 - [x] 08. Compartir tooltips con fórmula, uso y ejemplo entre lectura y Playground. Renovar el popup en oliva y beige.
-- [ ] 09. Verificar filtros y estadísticas del popup. Definir cómo contabilizar grupos ambiguos.
+- [x] 09. Contar grupos por pestaña y mostrar los diez recuentos, incluidos ceros y tiempos desactivados. Cada grupo ambiguo cuenta una vez en el total y una vez en cada interpretación.
 - [ ] 10. Verificar en Chrome con páginas reales, contenido dinámico y textos largos. Medir tiempos y revisar falsos positivos.
 - [ ] 07. Al final, conectar texto entre etiquetas, gestionar cambios dinámicos y repetir las pruebas en páginas reales.
 
 ## Cómo comprobar el avance
+
+Para probar el popup, abrir una página con «They read books. Have you eaten?».
+Se esperan dos grupos y tres tiempos. Al desmarcar todos los tiempos o limpiar
+los resaltados, los recuentos se mantienen. Al apagar Lexa se ocultan.
+El historial, los filtros por familia y la navegación entre coincidencias quedan pendientes.
 
 Con Node 24, ejecutar `npm ci` al instalar y `npm test` tras cada cambio.
 Para aislar un fallo, usar `npm test -- -t "She works here. I have worked"`.
@@ -45,8 +50,8 @@ Se retiraron las prioridades del flujo activo. Los detectores anteriores quedan
 desconectados. Al leer las preferencias se corrige el espacio de Past Perfect.
 
 Pasaron 251 pruebas de aceptación, 42 de lenguaje y 13 del motor. La compilación
-de producción pasó. Pendiente validar en Chrome. Las estadísticas asignan los
-grupos ambiguos a la primera etiqueta visible provisionalmente.
+de producción pasó. Pendiente validar en Chrome. El conteo provisional de la
+primera interpretación se reemplazó en la tarea 09.
 
 ## Tareas 03 y 04
 
