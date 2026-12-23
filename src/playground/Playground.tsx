@@ -43,7 +43,7 @@ export function Playground() {
   }
   return <>
     <header><nav>
-      <a class="brand" href="#top">LEXA</a>
+      <a class="brand" href="#top"><img src="/icons/icon32.png" width="28" height="28" alt="" />LEXA</a>
       <a href="#editor">Playground</a><a href="#guide">Grammar guide</a><a href="#about">About</a>
     </nav></header>
     <main id="top">
@@ -100,6 +100,6 @@ export function Playground() {
         <p>Your text stays on this page. Lexa works offline and doesn’t save your practice text.</p>
       </section>
     </main>
-    <footer>LEXA · {typeof chrome !== "undefined" && chrome.runtime?.getManifest?.().version} · By Cristhian Mercado Cespedes</footer>
+    <footer>LEXA · {(typeof chrome !== "undefined" && chrome.runtime?.getManifest?.().version) || "Playground"} · By Cristhian Mercado Cespedes</footer>
   </>;
 }

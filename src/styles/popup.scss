@@ -19,7 +19,7 @@ $line: #dcdfcb;
 body { margin: 0; width: 348px; background: $cream; color: $olive; font: 14px Satoshi, sans-serif; }
 header, section, label, a, button[role] { display: flex; align-items: center; justify-content: space-between; }
 header { background: $olive; color: #e1edb8; padding: 14px 20px; }
-strong { font-size: 20px; letter-spacing: 3px; }
+strong { display: flex; align-items: center; gap: 7px; font-size: 20px; letter-spacing: 3px; }
 button, a { font: 700 14px Satoshi, sans-serif; color: inherit; cursor: pointer; border: 0; }
 button[role] { background: transparent; gap: 9px; padding: 4px; }
 button i { width: 38px; padding: 3px; background: #758069; border-radius: 20px; }

@@ -89,7 +89,7 @@ export default function App() {
 
   return <div class="popup">
     <header>
-      <strong>LEXA</strong>
+      <strong><img src="/icons/icon32.png" width="28" height="28" alt="" />LEXA</strong>
       <button role="switch" aria-checked={state.enabled} aria-label="Highlight grammar" onClick={toggleEnabled}>
         {state.enabled ? "On" : "Off"}<i />
       </button>

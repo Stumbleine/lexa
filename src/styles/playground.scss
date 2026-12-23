@@ -12,7 +12,8 @@ nav, .intro, .toolbar, .summary, .legend, summary { display: flex; align-items: 
 nav { min-height: 70px; gap: 32px; font-size: 15px; }
 a { color: inherit; font-weight: 700; }
 nav a { text-decoration: none; &:hover { color: #d5e89f; } }
-.brand { margin-right: auto; letter-spacing: 3px; font-size: 21px; color: #e1edb8; }
+.brand { display: flex; align-items: center; gap: 7px; margin-right: auto; letter-spacing: 3px; font-size: 21px; color: #e1edb8; }
+@media (max-width: 400px) { .brand img { display: none; } }
 .intro { justify-content: space-between; padding: 42px 0 32px; }
 .intro img { width: 30%; }
 small { color: #626e45; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; font-size: 12px; }
