@@ -1,3 +1,4 @@
+import { irregular, regular } from "./verbList";
 const forms = ["base", "third", "past", "participle", "ing", "present"] as const;
 export type VerbReading = Readonly<{
   lemma: string;
@@ -62,7 +63,7 @@ bite bites bit bitten biting
 drink drinks drank drunk drinking
 fall falls fell fallen falling
 hide hides hid hidden hiding
-lie lies lay lain lying
+lie lies lay/lied lain/lied lying
 lay lays laid laid laying
 lead leads led led leading
 ring rings rang rung ringing
@@ -126,8 +127,29 @@ function register(columns: string[]) {
 }
 
 for (const line of entries.trim().split(/\r?\n/)) register(line.split(" "));
-const simple = "need want ask help work play call talk walk jump clean email wait visit listen rain start look open cook answer enjoy turn stay happen";
-for (const v of simple.split(" ")) register([v, v + "s", v + "ed", v + "ed", v + "ing"]);
+// Double final consonants only for known stressed endings.
+const double = new Set(("program ban bat beg chat chop clap commit drag drop equip fit format grab grin hug infer log map nod permit plug regret rob rub scan ship shop shrug skip slip snap step stir submit tag tip transfer trap wrap bet dig quit split spin upset reset").split(" "));
+const both = new Set("focus fuel level model worship counsel".split(" "));
+
+function inflect(v: string, past?: string, participle?: string) {
+  const y = /[^aeiou]y$/.test(v);
+  const third = y ? v.slice(0,-1) + "ies" : v + (/(s|x|z|ch|sh|do|go)$/.test(v) ? "es" : "s");
+  const stem = double.has(v) || ["enrol","fulfil"].includes(v) ? v + v.at(-1)
+    : v.endsWith("ic") ? v + "k" : v;
+  const progressive = v.endsWith("ie") ? v.slice(0,-2) + "y" :
+    /e$/.test(v) && !/(ee|ye|oe)$/.test(v) ? v.slice(0,-1) : stem;
+  const ed = y ? v.slice(0,-1) + "ied" : stem + (v.endsWith("e") ? "d" : "ed");
+  const variant = (suffix: string) => both.has(v) ? "/" + v + v.at(-1) + suffix : "";
+  const regularPast = ed + variant("ed");
+  register([v, third, past ?? regularPast, participle ?? regularPast, progressive + "ing" + variant("ing")]);
+}
+for (const v of regular) inflect(v);
+for (const row of irregular) {
+  const [v, past, participle] = row.split(" ");
+  inflect(v, past, participle);
+}
+
+export const verbCount = [...index.values()].filter(list => list.some(r => r.form === "base")).length;
 
 export function lookupVerb(word: string): readonly VerbReading[] {
   return index.get(word.toLowerCase()) ?? [];

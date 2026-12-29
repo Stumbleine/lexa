@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { tokenize } from "../src/content/grammar/tokenizer";
 import { auxiliaryCandidates, lookupVerb } from "../src/shared/verbDictionary";
-import { irregularPast, irregularParticiples, regularVerbs } from "../src/shared/verbUtils";
+import { verbCount } from "../src/shared/verbDictionary";
 
 it.each(["", "🌍  She’s\tread 42!\r\n", "O’Connor’s café, e\u0301…", "‘I've’   won't."])(
   "preserves original offsets in %j", source => {
@@ -52,12 +52,15 @@ it.each([
   expect(lookupVerb(word)).toContainEqual({ lemma, form });
 });
 
-it("covers the previous word lists", () => {
-  for (const [words, form] of [
-    [regularVerbs, "base"], [irregularPast, "past"], [irregularParticiples, "participle"],
-  ] as const) {
-    for (const word of words) expect(lookupVerb(word).map(r => r.form), word).toContain(form);
-  }
+it("indexes the documented distinct bases", () => expect(verbCount).toBe(1028));
+
+it.each([
+  ["organised","organise"],["organized","organize"],["practised","practise"],["practiced","practice"],
+  ["learnt","learn"],["learned","learn"],["modelled","model"],["modeled","model"],
+  ["dreamt","dream"],["dreamed","dream"],["studied","study"],["committed","commit"],
+  ["panicked","panic"],["analysed","analyse"],["analyzed","analyze"]
+])("recognizes %s", (word, lemma) => {
+  expect(lookupVerb(word)).toContainEqual({lemma,form:"participle"});
 });
 
 it.each(["red", "bed", "goed", "writed", "studing", "hundred", "thing"])(

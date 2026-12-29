@@ -73,6 +73,7 @@ export function analyzeText(text: string, activeRules: string[], onDetected?: (t
   }
   const groups = [];
 
+  let previousGroupEnd = -1;
   for (let i = 0; i < words.length; i++) {
     const word = words[i];
     const candidates = auxiliaryCandidates(word);
@@ -85,9 +86,14 @@ export function analyzeText(text: string, activeRules: string[], onDetected?: (t
     let prev = i - 1;
     while (adverbs.has(words[prev])) prev--;
     if (!inverted && !subject(prev)) continue;
+    // A verb immediately after a predicate is often its object ("read books").
+    if (prev >= 0 && prev === previousGroupEnd) continue;
+    if (["last","next","this"].includes(word) && timeUnits.has(words[i + 1])) continue;
+    if (has(i, "participle") && words[prev]?.endsWith("ly") && determiners.has(words[prev - 1])) continue;
     const j = skip(i + 1 + subjectLength);
     if (possessiveModifier(i, j)) {
       i = j;
+      previousGroupEnd = j;
       continue;
     }
     const types: Tense[] = [];
@@ -135,7 +141,7 @@ export function analyzeText(text: string, activeRules: string[], onDetected?: (t
       if (has(j, "ing")) {
         if (!past) types.push("present-continuous");
         end = j;
-      } else if (has(j, "participle")) {
+      } else if (has(j, "participle") && (words[j] !== "tired" || words[j + 1] === "by")) {
         simple(past);
         includePassive(j);
       } else if (word !== "'s" || pronouns.has(words[i - 1])) simple(past);
@@ -183,6 +189,7 @@ export function analyzeText(text: string, activeRules: string[], onDetected?: (t
       });
     }
     // Consume the entire group even if hidden or outside the supported tenses.
+    if (types.length || end > i) previousGroupEnd = end;
     i = end;
   }
   return groups;
