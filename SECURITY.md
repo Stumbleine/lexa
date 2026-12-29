@@ -1,6 +1,6 @@
 # Seguridad · Lexa
 
-La versión 0.1.0 es candidata para evaluación técnica. No tiene certificación externa ni revisión de una tienda. Evaluar en un perfil separado y con contenido público de prueba.
+La versión 0.1.1 es candidata para evaluación técnica. No tiene certificación externa ni revisión de una tienda. Evaluar en un perfil separado y con contenido público de prueba.
 
 ## Reportar un problema
 

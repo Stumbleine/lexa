@@ -1,7 +1,7 @@
 {
   "name": "lexa",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Browser extension that highlights English grammar structures in real-time",
   "author": "Cristhian Mercado Cespedes",

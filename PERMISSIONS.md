@@ -1,4 +1,4 @@
-# Lexa 0.1.0 · Permisos
+# Lexa 0.1.1 · Permisos
 
 | Permiso | Motivo | Límite de uso en Lexa |
 |---|---|---|

@@ -1,29 +1,23 @@
-i.lexa-present-simple { background-color: #fff3a3; }
-.lexa-highlight.lexa-present-simple { --lexa-line: #c39920; }
+@use "sass:list";
 
-i.lexa-past-simple { background-color: #b3e5ff; }
-.lexa-highlight.lexa-past-simple { --lexa-line: #288cbf; }
+$palette: (
+  present-simple: (#fff3a3, #c39920),
+  past-simple: (#b3e5ff, #288cbf),
+  present-continuous: (#c8f7c5, #359c63),
+  future-will: (#f7c5f2, #cd59af),
+  present-perfect: (#d5c6ff, #9775da),
+  past-perfect: (#c3b1ff, #7865ce),
+  future-perfect: (#e0b3ff, #ae5fc8),
+  present-perfect-continuous: (#ffd8a8, #de922a),
+  past-perfect-continuous: (#ffc078, #e47628),
+  future-perfect-continuous: (#ffa94d, #da5828),
+);
 
-i.lexa-present-continuous { background-color: #c8f7c5; }
-.lexa-highlight.lexa-present-continuous { --lexa-line: #359c63; }
-
-i.lexa-future-will { background-color: #f7c5f2; }
-.lexa-highlight.lexa-future-will { --lexa-line: #cd59af; }
-
-i.lexa-present-perfect { background-color: #d5c6ff; }
-.lexa-highlight.lexa-present-perfect { --lexa-line: #9775da; }
-
-i.lexa-past-perfect { background-color: #c3b1ff; }
-.lexa-highlight.lexa-past-perfect { --lexa-line: #7865ce; }
-
-i.lexa-future-perfect { background-color: #e0b3ff; }
-.lexa-highlight.lexa-future-perfect { --lexa-line: #ae5fc8; }
-
-i.lexa-present-perfect-continuous { background-color: #ffd8a8; }
-.lexa-highlight.lexa-present-perfect-continuous { --lexa-line: #de922a; }
-
-i.lexa-past-perfect-continuous { background-color: #ffc078; }
-.lexa-highlight.lexa-past-perfect-continuous { --lexa-line: #e47628; }
-
-i.lexa-future-perfect-continuous { background-color: #ffa94d; }
-.lexa-highlight.lexa-future-perfect-continuous { --lexa-line: #da5828; }
+@each $name, $pair in $palette {
+  $fill: list.nth($pair, 1);
+  $line: list.nth($pair, 2);
+  i.lexa-#{$name} { background-color: $fill; }
+  .lexa-highlight.lexa-#{$name} {
+    --lexa-line: #{$line};
+  }
+}

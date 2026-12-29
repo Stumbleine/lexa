@@ -1,4 +1,7 @@
 @use "colors";
+@use "sass:color";
+@use "sass:list";
+@use "sass:math";
 
 #lexa-grammar-tip {
   all: initial;
@@ -10,12 +13,12 @@
   font: 14px/1.45 system-ui, sans-serif;
   background: #fffdf4;
   color: #324229;
-  border: 1px solid #ced3b9;
+  border: 0;
   border-radius: 14px;
   box-shadow: 0 10px 32px #16220e33;
   overflow-wrap: anywhere;
   padding: 15px;
-  > div { font: inherit; color: inherit; margin: 0; padding: 0; }
+  > div { font: inherit; color: inherit; margin: 0; padding: 0; border: 0; }
   .lexa-tooltip-title {
     background: #35442a;
     color: #eef3d6;
@@ -38,4 +41,28 @@ span.lexa-highlight[data-lexa-owned], mark.lexa-highlight {
   box-decoration-break: clone;
   cursor: help;
   &:hover, &:focus-visible { border-bottom-width: 3px; }
+}
+
+// Relative colors follow inherited text even if a site changes theme in place.
+// Older browsers keep the transparent underline above.
+@supports (color: color(from currentColor srgb-linear r g b / sign(r))) {
+  @each $name, $pair in colors.$palette {
+    $fill: list.nth($pair, 1);
+    $r: color.channel($fill, "red", $space: srgb-linear);
+    $g: color.channel($fill, "green", $space: srgb-linear);
+    $b: color.channel($fill, "blue", $space: srgb-linear);
+    // Solve (Lfill + 0.05) / (Ltext + 0.05) >= 4.5 for Ltext.
+    $limit: math.div(0.2126 * $r + 0.7152 * $g + 0.0722 * $b + 0.05, 4.5) - 0.05;
+    span.lexa-highlight[data-lexa-owned].lexa-#{$name}, mark.lexa-highlight.lexa-#{$name} {
+      // Use the line for translucent text where the final contrast is unknown.
+      --lexa-contained: clamp(0, 1 - sign(1 - alpha) - sign(max(0, r * 0.2126 + g * 0.7152 + b * 0.0722 - #{$limit})), 1);
+      background-clip: padding-box;
+      background-color: color(from currentColor srgb-linear #{$r} #{$g} #{$b} / var(--lexa-contained));
+      border-bottom-color: color(from currentColor srgb-linear
+        #{color.channel(list.nth($pair, 2), "red", $space: srgb-linear)}
+        #{color.channel(list.nth($pair, 2), "green", $space: srgb-linear)}
+        #{color.channel(list.nth($pair, 2), "blue", $space: srgb-linear)}
+        / calc(1 - var(--lexa-contained)));
+    }
+  }
 }

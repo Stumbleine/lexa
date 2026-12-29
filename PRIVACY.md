@@ -1,4 +1,4 @@
-# Lexa 0.1.0 · Privacidad
+# Lexa 0.1.1 · Privacidad
 
 **Responsable del proyecto** — Cristhian Mercado Cespedes, [Stumbleine/lexa](https://github.com/Stumbleine/lexa).
 

@@ -12,7 +12,7 @@ The first sentence allows two readings. The time cue in the second favors Past S
 
 ## Try it
 
-Use the standalone Playground for a demonstration without extension permissions. To evaluate the extension, follow the [installation and verification guide](INSTALL.md). Open Lexa on a reading page, turn it on, select tenses and hover or focus a colored underline. Press Escape to dismiss the explanation.
+Use the standalone Playground for a demonstration without extension permissions. To evaluate the extension, follow the [installation and verification guide](INSTALL.md). Open Lexa on a reading page, turn it on, select tenses and hover or focus a highlighted verb group. Press Escape to dismiss the explanation.
 
 - Ten supported tenses, questions, contractions and examples in [GRAMMAR.md](GRAMMAR.md).
 - 1,028 curated base spellings, including British and American variants. This is not a frequency-ranked corpus or a complete grammar checker.
