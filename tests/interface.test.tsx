@@ -33,42 +33,46 @@ it("presents separate examples for ambiguous readings", () => {
   expect(document.querySelector('[role="tooltip"]')).toBeNull();
 });
 
-it("loads saved choices and updates both storage and the active tab", () => {
-  const set = vi.fn(), sendMessage = vi.fn((_id, _message, respond) =>
-    respond({total:1, stats:{"present-simple":1,"past-simple":1}}));
+it("injects only on activation and saves only the filters", async () => {
+  const set = vi.fn(), executeScript = vi.fn(), insertCSS = vi.fn();
+  const sendMessage = vi.fn().mockRejectedValueOnce(Error("No receiver"))
+    .mockRejectedValueOnce(Error("No receiver"))
+    .mockResolvedValue({page:{total:1,stats:{"present-simple":1,"past-simple":1}}});
   vi.stubGlobal("chrome", {
-    runtime: {getManifest: () => ({version: "1"})},
-    storage: {sync: {set, get: (_: unknown, cb: Function) => cb({enabled:true, activeRules:["past-perfect "]})}},
-    tabs: {sendMessage, query: (_: unknown, cb: Function) => cb([{id: 5}])},
+    runtime:{getManifest:()=>({version:"1"})}, scripting:{executeScript,insertCSS},
+    storage:{local:{set,get: (_:unknown, cb:Function) => cb({activeRules:["past-perfect"]})}},
+    tabs:{sendMessage, query: async () => [{id:5}]},
   });
   const root = document.createElement("div");
-  act(() => render(<App />, root));
+  await act(async () => { render(<App />, root); await new Promise(resolve => setTimeout(resolve, 0)); });
+  expect(executeScript).not.toHaveBeenCalled();
   expect(root.querySelectorAll("input:checked")).toHaveLength(1);
+  const toggle = root.querySelector<HTMLButtonElement>("[role=switch]")!;
+  await act(async () => { toggle.click(); await new Promise(resolve => setTimeout(resolve, 0)); });
+  expect(executeScript).toHaveBeenCalledWith({target:{tabId:5},files:["content.js"]});
   expect(root.querySelector(".page-stats")?.textContent).toContain("1 group · 2 tenses");
   expect(root.querySelectorAll(".zero")).toHaveLength(8);
-  const toggle = root.querySelector<HTMLButtonElement>(".link")!;
-  act(() => toggle.click());
+  const all = root.querySelector<HTMLButtonElement>(".link")!;
+  await act(async () => { all.click(); await new Promise(resolve => setTimeout(resolve, 0)); });
   expect(root.querySelectorAll("input:checked")).toHaveLength(10);
-  act(() => toggle.click());
-  expect(set).toHaveBeenLastCalledWith({enabled:true, activeRules:[]});
-  expect(root.querySelectorAll(".count")).toHaveLength(10);
-  act(() => root.querySelector<HTMLButtonElement>("[role=switch]")!.click());
-  expect(sendMessage).toHaveBeenLastCalledWith(5, {type:"STATE_UPDATED", payload:{enabled:false,activeRules:[]}}, expect.any(Function));
+  await act(async () => { all.click(); await new Promise(resolve => setTimeout(resolve, 0)); });
+  expect(set).toHaveBeenLastCalledWith({activeRules:[]});
+  await act(async () => { toggle.click(); await new Promise(resolve => setTimeout(resolve, 0)); });
   expect(root.querySelectorAll(".count")).toHaveLength(0);
   expect(root.querySelector("a")?.getAttribute("href")).toBe("playground.html");
   act(() => render(null, root));
+  vi.unstubAllGlobals();
 });
 
-it("distinguishes unavailable tabs from zero matches", () => {
-  vi.stubGlobal("chrome", {
-    runtime: {getManifest: () => ({version:"1"}), lastError: {message:"No receiver"}},
-    storage: {sync:{get: (_: unknown, cb: Function) => cb({enabled:true})}},
-    tabs: {query: (_: unknown, cb: Function) => cb([{id:1}]),
-      sendMessage: (_id:number, _msg:unknown, cb: Function) => cb()},
-  });
-  const root = document.createElement("div");
-  act(() => render(<App />, root));
-  expect(root.textContent).toContain("unavailable");
-  expect(root.querySelectorAll(".count")).toHaveLength(0);
-  act(() => render(null, root));
+it("keeps forms, editors and hidden content untouched", () => {
+  document.body.innerHTML = '<form>I work.</form><div contenteditable>I work.</div><p hidden>I work.</p><p>I work.</p>';
+  const {total} = highlightDocument({enabled:true,activeRules:["present-simple"]});
+  expect(total).toBe(1);
+  expect(document.querySelectorAll(".lexa-highlight")).toHaveLength(1);
+});
+
+it("does not modify lookalike elements created by a page", () => {
+  document.body.innerHTML = '<span data-lexa-owned="true" class="lexa-highlight"><b>Original</b></span>';
+  clearHighlights();
+  expect(document.querySelector("b")?.textContent).toBe("Original");
 });

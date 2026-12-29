@@ -1,7 +1,7 @@
 {
- "manifest_version": 3,
+  "manifest_version": 3,
   "name": "Lexa - Grammar Highlighter",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Highlights English grammar structures on web pages. Learn English while browsing!",
   "author": "Cristhian Mercado Cespedes",
   "homepage_url": "https://github.com/Stumbleine/lexa",
@@ -14,24 +14,18 @@
       "32": "icons/icon32.png"
     }
   },
-  "background": {
-    "service_worker": "background.js",
-    "type": "module"
-  },
-  "permissions": ["activeTab", "scripting", "storage", "tabs"],
-  "host_permissions": ["<all_urls>"],
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
-      "css": ["content.css"],
-      "run_at": "document_idle"
-    }
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
   ],
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'"
   }
 }

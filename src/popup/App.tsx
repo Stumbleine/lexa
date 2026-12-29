@@ -26,37 +26,48 @@ export default function App() {
 
   const [page, setPage] = useState<PageStats | null>();
   const latest = useRef(0);
-  const request = (message: Message) => {
+  const request = async (message: Message) => {
     const id = ++latest.current;
-    chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
+    if (message.type === "STATE_UPDATED" && message.payload.enabled && !state.enabled) setPage(undefined);
+    try {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       if (id !== latest.current) return;
       if (!tab?.id) return setPage(null);
-      chrome.tabs.sendMessage(tab.id, message, (response?: PageStats) => {
-        const unavailable = chrome.runtime.lastError || !response;
-        if (id === latest.current) setPage(unavailable ? null : response);
-      });
-    });
+      const tabId = tab.id;
+      const send = () => chrome.tabs.sendMessage(tabId, message);
+      let response;
+      try {
+        response = await send();
+      } catch (error) {
+        // Opening the menu alone must never inject code or start analysis.
+        if (message.type === "GET_STATS") return;
+        if (message.type !== "STATE_UPDATED" || !message.payload.enabled) throw error;
+        const target = {tabId};
+        await chrome.scripting.insertCSS({target, files:["content.css"]});
+        await chrome.scripting.executeScript({target, files:["content.js"]});
+        if (id !== latest.current) return;
+        response = await send();
+      }
+      if (id !== latest.current) return;
+      if (response?.state?.enabled) setState(response.state);
+      setPage(response?.page ?? null);
+    } catch {
+      if (id === latest.current) setPage(null);
+    }
   };
   useEffect(() => {
-    chrome.storage.sync.get(
-      ["enabled", "activeRules"],
-      (result: { enabled?: boolean; activeRules?: string[] }) => {
-        if (latest.current) return;
-        const saved = {
-          enabled: result.enabled ?? false,
-          activeRules:
-            result.activeRules?.map(id => id.trim()) ?? ALL_RULES.map((r) => r.id),
-        };
-        setState(saved);
-        request({type: "GET_STATS", payload: saved});
+    chrome.storage.local.get("activeRules", saved => {
+      if (latest.current) return;
+      if (Array.isArray(saved.activeRules)) {
+        setState({enabled:false, activeRules: saved.activeRules});
       }
-    );
+      void request({type:"GET_STATS"});
+    });
   }, []);
 
   const updateStorageAndNotify = (newState: ExtensionState) => {
-    chrome.storage.sync.set(newState);
-
-    request({type: "STATE_UPDATED", payload: newState});
+    chrome.storage.local.set({activeRules: newState.activeRules});
+    if (newState.enabled || state.enabled) void request({type:"STATE_UPDATED", payload:newState});
   };
 
   const toggleEnabled = () => {
@@ -90,13 +101,13 @@ export default function App() {
   return <div class="popup">
     <header>
       <strong><img src="/icons/icon32.png" width="28" height="28" alt="" />LEXA</strong>
-      <button role="switch" aria-checked={state.enabled} aria-label="Highlight grammar" onClick={toggleEnabled}>
+      <button role="switch" aria-checked={state.enabled} aria-label="Highlight grammar on this page" onClick={toggleEnabled}>
         {state.enabled ? "On" : "Off"}<i />
       </button>
     </header>
     <main>
       <div class="page-stats" role="status">
-        {!state.enabled ? "Turn on Lexa to see page counts" :
+        {!state.enabled ? "Turn on Lexa for this page only" :
           page === undefined ? "Analyzing this page…" : !page ? "Analysis unavailable on this page" :
           <>This page · {page.total} {page.total === 1 ? "group" : "groups"} · {distinct} {distinct === 1 ? "tense" : "tenses"}
             {ambiguous && <div>Ambiguous groups count in both tenses.</div>}
@@ -115,7 +126,7 @@ export default function App() {
       </div>
       <section class="actions">
         <button disabled={!state.enabled} onClick={() => send("RUN_ANALYSIS")}>Re-analyze</button>
-        <button onClick={() => send("CLEAR_HIGHLIGHTS")}>Clear highlights</button>
+        <button disabled={!state.enabled} onClick={() => send("CLEAR_HIGHLIGHTS")}>Clear highlights</button>
       </section>
       <a href="playground.html" target="_blank" rel="noopener">Open Playground <span aria-hidden="true">↗</span></a>
     </main>

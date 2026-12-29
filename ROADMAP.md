@@ -12,7 +12,14 @@ local, gratuito y conservar el contenido de la página.
 - [x] 06. Ampliar la resolución de ambigüedades y probar casos de posesivos, participios y sujetos complejos.
 - [x] 08. Compartir tooltips con fórmula, uso y ejemplo entre lectura y Playground. Renovar el popup en oliva y beige.
 - [x] 09. Contar grupos por pestaña y mostrar los diez recuentos, incluidos ceros y tiempos desactivados. Cada grupo ambiguo cuenta una vez en el total y una vez en cada interpretación.
-- [ ] 10. Verificar en Chrome con páginas reales, contenido dinámico y textos largos. Medir tiempos y revisar falsos positivos.
+- [x] 10a. Ampliar el diccionario y variantes regionales, retirar detectores obsoletos y usar bordes en los resaltados.
+- [ ] 10b. Medir precisión y rendimiento con textos independientes y validar páginas reales.
+- [x] 11a. Activación manual, mínimos permisos declarados, filtros locales y revisión de dependencias.
+- [ ] 11b. Revisar tráfico, instalación y desinstalación en un perfil de prueba.
+- [x] 12. Documentar autoría, licencia, permisos, privacidad e instalación.
+- [x] 13a. Empaquetado local con ZIP, fuentes, demo y sumas SHA-256.
+- [ ] 13b. Establecer firma de versiones y canal de distribución institucional.
+- [ ] 14. Preparar la presentación institucional después de la evaluación técnica.
 - [ ] 07. Al final, conectar texto entre etiquetas, gestionar cambios dinámicos y repetir las pruebas en páginas reales.
 
 ## Cómo comprobar el avance

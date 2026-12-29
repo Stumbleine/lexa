@@ -1,26 +1,14 @@
 @use "colors";
-@font-face {
-  font-family: "Satoshi";
-  src: url("../assets/Satoshi-Regular.woff2") format("woff2");
-  font-weight: 400;
-}
-
-@font-face {
-  font-family: "Satoshi";
-  src: url("../assets/Satoshi-Bold.woff2") format("woff2");
-  font-weight: 700;
-}
-
 $olive: #35442a;
 $cream: #f6f3e8;
 $line: #dcdfcb;
 
 * { box-sizing: border-box; }
-body { margin: 0; width: 348px; background: $cream; color: $olive; font: 14px Satoshi, sans-serif; }
+body { margin: 0; width: 348px; background: $cream; color: $olive; font: 14px system-ui, sans-serif; }
 header, section, label, a, button[role] { display: flex; align-items: center; justify-content: space-between; }
 header { background: $olive; color: #e1edb8; padding: 14px 20px; }
 strong { display: flex; align-items: center; gap: 7px; font-size: 20px; letter-spacing: 3px; }
-button, a { font: 700 14px Satoshi, sans-serif; color: inherit; cursor: pointer; border: 0; }
+button, a { font: 700 14px system-ui, sans-serif; color: inherit; cursor: pointer; border: 0; }
 button[role] { background: transparent; gap: 9px; padding: 4px; }
 button i { width: 38px; padding: 3px; background: #758069; border-radius: 20px; }
 button i::after { content: ""; display: block; background: white; width: 16px; height: 16px; border-radius: 50%; }
@@ -32,7 +20,7 @@ small { font-size: 12px; margin-left: 5px; color: #60694c; }
 .link { background: none; padding: 4px; font-size: 13px; }
 .link:hover { text-decoration: underline; }
 .rules { margin: 10px 0 14px; background: #fffef8; border: 1px solid $line; border-radius: 14px; overflow: hidden; }
-label { height: 31px; cursor: pointer; padding: 0 12px; justify-content: flex-start; gap: 10px; }
+label { height: 29px; cursor: pointer; padding: 0 12px; justify-content: flex-start; gap: 10px; }
 label + label { border-top: 1px solid #efefe5; }
 label:hover { background: #f1f2e3; }
 label i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px #0001; }

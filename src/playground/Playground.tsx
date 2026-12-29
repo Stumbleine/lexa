@@ -93,7 +93,7 @@ export function Playground() {
       </section>
       <section id="about">
         <small>About Lexa</small><h2>Learn while you browse</h2>
-        <p>Open the extension, switch Lexa on and choose the tenses you want to notice.
+        <p>Open the extension on a reading page, switch Lexa on for that page and choose the tenses you want to notice.
           This playground always uses all ten, independently of your browsing settings.</p>
         <p>Lexa uses local rules and a limited verb dictionary. It can miss unfamiliar verbs,
           suggest multiple readings or misinterpret complex sentences. It doesn’t check your writing for errors.</p>

@@ -3,12 +3,12 @@ import type { ExtensionState } from "../../shared/types";
 import { analyzeText } from "../grammar";
 import { countGroup, type PageStats } from "../../shared/stats";
 
+const owned = new WeakSet<HTMLElement>();
 const HIGHLIGHT_CLASS = "lexa-highlight";
 
 export function highlightDocument(state: ExtensionState) {
   const page: PageStats = { total: 0, stats: {} };
   const visible: PageStats = { total: 0, stats: {} };
-  //console.log("[Highlighter] Starting document walk");
 
   const walker = document.createTreeWalker(
     document.body,
@@ -18,12 +18,9 @@ export function highlightDocument(state: ExtensionState) {
         const parent = node.parentElement;
         if (!parent) return NodeFilter.FILTER_REJECT;
 
-        if (parent.closest(`.${HIGHLIGHT_CLASS}`))
-          return NodeFilter.FILTER_REJECT;
-
-        const tag = parent.tagName;
-
-        if (["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "INPUT"].includes(tag))
+        if (parent.isContentEditable || parent.closest(
+          ".lexa-highlight, [contenteditable], [role=textbox], [hidden], [inert], [aria-hidden=true], form, select, button, code, pre, script, style, noscript, textarea, input, svg"
+        ))
           return NodeFilter.FILTER_REJECT;
 
         if (!node.nodeValue?.trim()) {
@@ -41,7 +38,6 @@ export function highlightDocument(state: ExtensionState) {
   while ((current = walker.nextNode())) {
     textNodes.push(current as Text);
   }
-  //console.log("[Highlighter] TextNodes collected:", textNodes.length);
 
   textNodes.forEach((node) => {
     const matches = analyzeText(node.data, state.activeRules, types => countGroup(page, types));
@@ -73,6 +69,8 @@ function processTextNode(textNode: Text, matches: ReturnType<typeof analyzeText>
     }
 
     const span = document.createElement("span");
+    owned.add(span);
+    span.dataset.lexaOwned = "true";
     span.className = `${HIGHLIGHT_CLASS} lexa-${match.type}`;
     span.textContent = matchedText;
 
@@ -96,9 +94,10 @@ function processTextNode(textNode: Text, matches: ReturnType<typeof analyzeText>
 
 export function clearHighlights() {
   hideTooltip();
-  const highlights = document.querySelectorAll(`.${HIGHLIGHT_CLASS}`);
+  const highlights = document.querySelectorAll<HTMLElement>(`span.${HIGHLIGHT_CLASS}[data-lexa-owned=true]`);
 
   highlights.forEach((el) => {
+    if (!owned.has(el)) return;
     const parent = el.parentNode;
     if (!parent) return;
 

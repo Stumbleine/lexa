@@ -7,7 +7,7 @@
   box-sizing: border-box;
   width: min(326px, 100vw - 20px);
   pointer-events: none;
-  font: 14px/1.45 Satoshi, system-ui, sans-serif;
+  font: 14px/1.45 system-ui, sans-serif;
   background: #fffdf4;
   color: #324229;
   border: 1px solid #ced3b9;
@@ -30,9 +30,12 @@
   .lexa-tooltip-formula { padding: 6px 9px; margin: 6px 0; background: #e6e9d4; border-radius: 6px; }
   .lexa-tooltip-example { font-size: 13px; font-style: italic; }
 }
-.lexa-highlight {
-  padding: 2px 4px;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: 0.2s ease;
+span.lexa-highlight[data-lexa-owned], mark.lexa-highlight {
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  border-bottom: 2px solid var(--lexa-line);
+  box-decoration-break: clone;
+  cursor: help;
+  &:hover, &:focus-visible { border-bottom-width: 3px; }
 }

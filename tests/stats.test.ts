@@ -8,20 +8,21 @@ it("keeps page totals across filters, clearing, reopening and reanalysis", async
   const addListener = vi.fn();
   vi.stubGlobal("chrome", {
     runtime: {onMessage:{addListener}},
-    storage: {sync:{get: (_:unknown, cb:Function) => cb(payload)}},
   });
   document.body.textContent = "They read books. Have you eaten?";
   await import("../src/content");
   const send = (msg: Message) => {
     const reply = vi.fn();
     addListener.mock.calls[0][0](msg, {}, reply);
-    return reply.mock.calls[0][0] as PageStats | null;
+    return reply.mock.calls[0][0].page as PageStats | null;
   };
+  expect(send({type:"GET_STATS"})).toBeNull();
+  send({type:"STATE_UPDATED",payload});
   const expected = {total:2, stats:{"past-simple":1,"present-simple":1,"present-perfect":1}};
-  expect(send({type:"GET_STATS",payload})).toEqual(expected);
+  expect(send({type:"GET_STATS"})).toEqual(expected);
   expect(document.querySelectorAll(".lexa-highlight")).toHaveLength(1);
   expect(send({type:"CLEAR_HIGHLIGHTS"})).toEqual(expected);
-  expect(send({type:"GET_STATS",payload})).toEqual(expected);
+  expect(send({type:"GET_STATS"})).toEqual(expected);
   expect(document.querySelectorAll(".lexa-highlight")).toHaveLength(0);
   expect(send({type:"STATE_UPDATED",payload:{enabled:true,activeRules:[]}})).toEqual(expected);
   expect(document.querySelectorAll(".lexa-highlight")).toHaveLength(0);
